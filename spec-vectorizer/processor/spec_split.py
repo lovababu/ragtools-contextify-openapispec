@@ -28,20 +28,19 @@ def _split_api_spec_by_path_and_method(yaml_data: dict) -> list[dict]:
     return specs_by_path
 
 def _build_id(spec: dict):
-    id_tokens = []
-    # Add the first server URL if available
+    server_url = ""
     servers = spec.get('servers')
-    if servers and isinstance(servers, list) and servers and 'url' in servers[0]:
-        id_tokens.append(servers[0]['url'])
-    # Add path and HTTP method
+    if servers and isinstance(servers, list) and servers and isinstance(servers[0], dict):
+        server_url = servers[0].get('url', "")
     paths = spec.get('paths', {})
-    for path, methods in paths.items():
-        id_tokens.append(path)
+    # Since each spec is for a single path and method, extract them directly
+    if paths:
+        path, methods = next(iter(paths.items()))
         if isinstance(methods, dict):
-            for method in methods.keys():
-                id_tokens.append(method)
-    # Join tokens and sanitize
-    return "_".join(id_tokens).replace("/", "_").replace(":", "_")
+            method = next(iter(methods.keys()))
+            # Sanitize and join
+            return f"{server_url.rstrip('/')}/{path.lstrip('/')}_{method}"
+    return server_url
     
 def _build_metadata(spec: dict):
     metadata = {}

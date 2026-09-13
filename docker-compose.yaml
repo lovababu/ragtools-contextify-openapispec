@@ -1,8 +1,8 @@
 name: mcptools-contextify-apispec-infra
 
 x-chromadb-path: &chromadb-path
-              ${HOME}//chromastore
 
+              ${HOME}//chromastore
 networks:
   appnet:
     driver: bridge
